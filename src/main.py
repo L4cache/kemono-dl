@@ -588,6 +588,7 @@ class downloader:
         if _val := post.get('tags'): new_post['post_variables']['tags'] = _val
         if _val := post.get('poll'): new_post['post_variables']['poll'] = _val
         if (_val := post.get('has_full')) == False: new_post['post_variables']['has_full'] = _val
+        if _val := post.get('captions'): new_post['post_variables']['captions'] = _val
 
         new_post['post_path'] = compile_post_path(new_post['post_variables'], self.download_path_template, self.restrict_ascii)
 
@@ -636,6 +637,7 @@ class downloader:
                         'referer': f"https://{domain}/{post['service']}/user/{post['user']}/post/{post['id']}"
                     }
                     if attachment.get('preview_only'): file['file_variables']['preview_only'] = True
+                    if _val := attachment.get('caption'): file['file_variables']['caption'] = _val
                 file['file_path'] = compile_file_path(new_post['post_path'], new_post['post_variables'], file['file_variables'], self.filename_template, self.restrict_ascii)
                 new_post['attachments'].append(file)
 
