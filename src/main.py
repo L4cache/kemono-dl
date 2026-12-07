@@ -616,7 +616,10 @@ class downloader:
                     continue
                 m = re.search(r'[a-zA-Z0-9]{64}', attachment['path'])
                 file_hash = m.group(0) if m else None
-                _fileserver = 'file.' if 'pawchive' in domain else ''
+                if _realserver := attachment.get('server'):
+                    file_server = _realserver
+                else:
+                    file_server = "https://{}{}".format('file.' if 'pawchive' in domain else '', domain)
                 if ((attachment.get('preview_only') or not post.get('has_full')) and self.attachment_thumbnail == 1) or self.attachment_thumbnail > 1:
                     file['file_variables'] = {
                         'filename': "PREVIEW_" + filename,
@@ -631,7 +634,7 @@ class downloader:
                     file['file_variables'] = {
                         'filename': filename,
                         'ext': file_extension[1:],
-                        'url': f"https://{_fileserver}{domain}/data{attachment['path']}?f={filename}{file_extension}",
+                        'url': f"{file_server}/data{attachment['path']}?f={filename}{file_extension}",
                         'hash': file_hash,
                         'index': f"{index + 1}".zfill(len(str(len(post['attachments'])))),
                         'referer': f"https://{domain}/{post['service']}/user/{post['user']}/post/{post['id']}"
