@@ -38,6 +38,7 @@ class downloader:
 
         self.skip_no_import = args['skip_no_import']
         self.attachment_thumbnail = args['attachment_thumbnail']
+        self.attachment_temporal = args['attachment_temporal']
 
         # requests variables
         self.headers = {'User-Agent': args['user_agent']} if args['user_agent'] else {}
@@ -606,7 +607,7 @@ class downloader:
                     except:
                         logger.error(f"Unrecognized attachment format")
                         continue
-                if attachment.get('deferred'):
+                if attachment.get('deferred') and not attachment.get('temp_url'):
                     continue
                 if attachment.get('name') and isinstance(attachment.get('name'),str):
                     filename, file_extension = os.path.splitext(attachment['name'])
@@ -620,7 +621,20 @@ class downloader:
                     file_server = _realserver
                 else:
                     file_server = "https://{}{}".format('file.' if 'pawchive' in domain else '', domain)
-                if ((attachment.get('preview_only') or not post.get('has_full')) and self.attachment_thumbnail == 1) or self.attachment_thumbnail > 1:
+                if (attachment.get('deferred') or attachment.get('preview_only') or not post.get('has_full')) and self.attachment_temporal:
+                    if attachment.get('temp_url'):
+                        file['file_variables'] = {
+                            'filename': filename,
+                            'ext': file_extension[1:],
+                            'url': attachment.get('temp_url'),
+                            'hash': None,
+                            'index': f"{index + 1}".zfill(len(str(len(post['attachments'])))),
+                            'referer': f"https://{domain}/{post['service']}/user/{post['user']}/post/{post['id']}",
+                            'is_temp': True
+                        }
+                    else:
+                        continue
+                elif ((attachment.get('preview_only') or not post.get('has_full')) and self.attachment_thumbnail == 1) or self.attachment_thumbnail > 1:
                     file['file_variables'] = {
                         'filename': "PREVIEW_" + filename,
                         'ext': file_extension[1:],
@@ -948,7 +962,7 @@ class downloader:
                     logger.error(f"File hash did not match server! | All retries failed")
                     self.post_errors += 1
                     return
-                elif not file['file_variables'].get('is_thumb'):
+                elif not (file['file_variables'].get('is_thumb') or file['file_variables'].get('is_temp')):
                     logger.warning(f"No hash from server! | Saving file with suffix in name")
                     filepath=os.path.splitext(file['file_path'])
                     filepath=filepath[0]+'_noserverhash'+filepath[1]
