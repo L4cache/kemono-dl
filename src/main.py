@@ -621,19 +621,16 @@ class downloader:
                     file_server = _realserver
                 else:
                     file_server = "https://{}{}".format('file.' if 'pawchive' in domain else '', domain)
-                if (attachment.get('deferred') or attachment.get('preview_only') or not post.get('has_full')) and self.attachment_temporal:
-                    if attachment.get('temp_url'):
-                        file['file_variables'] = {
-                            'filename': filename,
-                            'ext': file_extension[1:],
-                            'url': attachment.get('temp_url'),
-                            'hash': None,
-                            'index': f"{index + 1}".zfill(len(str(len(post['attachments'])))),
-                            'referer': f"https://{domain}/{post['service']}/user/{post['user']}/post/{post['id']}",
-                            'is_temp': True
-                        }
-                    else:
-                        continue
+                if (attachment.get('deferred') or attachment.get('preview_only') or not post.get('has_full')) and self.attachment_temporal and attachment.get('temp_url'):
+                    file['file_variables'] = {
+                        'filename': filename,
+                        'ext': file_extension[1:],
+                        'url': attachment.get('temp_url'),
+                        'hash': None,
+                        'index': f"{index + 1}".zfill(len(str(len(post['attachments'])))),
+                        'referer': f"https://{domain}/{post['service']}/user/{post['user']}/post/{post['id']}",
+                        'is_temp': True
+                    }
                 elif ((attachment.get('preview_only') or not post.get('has_full')) and self.attachment_thumbnail == 1) or self.attachment_thumbnail > 1:
                     file['file_variables'] = {
                         'filename': "PREVIEW_" + filename,
